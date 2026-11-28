@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#062b18">
+  <title>GeekedAF — The Geek Meter</title>
+  <style>
+    :root {
+      --green: #12f078;
+      --deep: #062b18;
+      --panel: rgba(2, 23, 13, .76);
+      --muted: #a7c8b4;
+      --white: #f2fff7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--white);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 5%, rgba(18,240,120,.28), transparent 42%),
+        linear-gradient(145deg, #0b6a38 0%, #064326 42%, #031c10 100%);
+      display: grid; place-items: center; padding: 24px;
+    }
+    .shell { width: min(100%, 520px); }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+    .logo { font-weight:1000; letter-spacing:-2px; font-size: clamp(2rem, 8vw, 3rem); }
+    .logo span { color:var(--green); }
+    .tag { color:#c3f8d6; font-size:.7rem; letter-spacing:2px; font-weight:800; text-align:right; }
+    .panel {
+      background:var(--panel); border:1px solid rgba(167,255,201,.2);
+      border-radius:26px; padding:24px; box-shadow:0 24px 80px #00170c88;
+      backdrop-filter: blur(14px);
+    }
+    .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+    .eyebrow { color:var(--muted); font-size:.72rem; letter-spacing:2px; font-weight:800; }
+    .balance { color:var(--green); font-size:1.35rem; font-weight:950; font-variant-numeric:tabular-nums; }
+    .device-stage {
+      min-height:230px; display:grid; place-items:center; position:relative;
+      margin: 12px 0 8px;
+    }
+    .glow { position:absolute; width:180px; height:180px; border-radius:50%; background:#12f07825; filter:blur(30px); }
+    .gadget {
+      width:78px; height:198px; border-radius:28px; position:relative; z-index:1;
+      background:linear-gradient(90deg,#5d6962,#151b18 35%,#303a33 72%,#101713);
+      border:1px solid #a8b6ad; box-shadow:inset 4px 0 7px #ffffff22, 0 18px 35px #0008;
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .gadget::before {
+      content:""; position:absolute; top:-17px; left:17px; width:44px; height:30px;
+      border-radius:15px 15px 8px 8px; background:linear-gradient(90deg,#1c2420,#080c0a);
+      border:1px solid #65746a;
+    }
+    .gadget::after {
+      content:"G"; position:absolute; bottom:20px; left:0; right:0; text-align:center;
+      font-weight:1000; font-size:27px; color:#f3fff7;
+    }
+    .gadget .screen {
+      position:absolute; left:25px; top:91px; width:28px; height:48px;
+      border:3px solid #82958a; border-radius:14px; box-shadow:0 0 12px #12f07844;
+    }
+    .gadget.pulse { transform:translateY(-8px) rotate(3deg); filter:drop-shadow(0 0 15px #12f078); }
+    .level-row { display:flex; justify-content:space-between; align-items:end; margin:10px 0 9px; }
+    .level { font-size:1.2rem; font-weight:950; }
+    .percent { color:var(--green); font-weight:900; font-variant-numeric:tabular-nums; }
+    .bar { height:16px; padding:3px; border-radius:30px; background:#06150d; border:1px solid #4a755c; overflow:hidden; }
+    .fill { width:0%; height:100%; border-radius:20px; background:linear-gradient(90deg,#08b85b,#a4ffca); box-shadow:0 0 14px #12f07888; transition:width .35s ease; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0; }
+    .stat { background:#ffffff0a; border:1px solid #ffffff16; padding:14px; border-radius:16px; }
+    .stat small { color:var(--muted); display:block; font-size:.68rem; letter-spacing:1.5px; font-weight:800; }
+    .stat strong { display:block; margin-top:5px; font-size:1.35rem; font-variant-numeric:tabular-nums; }
+    button {
+      width:100%; border:0; border-radius:16px; padding:17px 20px; cursor:pointer;
+      background:var(--green); color:#032513; font-size:1rem; font-weight:1000;
+      letter-spacing:1.5px; box-shadow:0 7px 0 #07823f, 0 12px 25px #0004;
+      transition:transform .08s ease, filter .2s ease;
+    }
+    button:hover { filter:brightness(1.08); }
+    button:active { transform:translateY(5px); box-shadow:0 2px 0 #07823f; }
+    button:focus-visible { outline:3px solid white; outline-offset:4px; }
+    .sub { text-align:center; color:var(--muted); font-size:.75rem; margin:13px 0 0; }
+    .warning {
+      margin-top:16px; padding:14px 16px; border-radius:15px;
+      background:#271f0d99; border:1px solid #f4c95d66; color:#ffe7a1;
+      font-size:.76rem; line-height:1.5;
+    }
+    .warning b { color:#fff0bd; }
+    footer { text-align:center; color:#b4d4c0; font-size:.68rem; margin:18px 0 4px; opacity:.8; }
+    .pop { animation:pop .3s ease; }
+    @keyframes pop { 50% { transform:scale(1.07); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="logo">Geeked<span>AF</span></div>
+      <div class="tag">THE VERY FAKE<br>GEEK METER™</div>
+    </header>
+
+    <section class="panel" aria-label="GeekedAF game">
+      <div class="topline">
+        <div class="eyebrow">YOUR INVENTORY · 01</div>
+        <div class="balance" id="balance">$0</div>
+      </div>
+
+      <div class="device-stage">
+        <div class="glow"></div>
+        <div class="gadget" id="gadget" role="img" aria-label="Fictional starter energy gadget">
+          <div class="screen"></div>
+        </div>
+      </div>
+
+      <div class="level-row">
+        <div>
+          <div class="eyebrow">CURRENT STATUS</div>
+          <div class="level" id="rank">MILDLY GEEKED</div>
+        </div>
+        <div class="percent" id="percent">0%</div>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Geeked out level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+        <div class="fill" id="fill"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>FAKE CASH</small><strong id="cash">$0</strong></div>
+        <div class="stat"><small>BOOSTS</small><strong id="boosts">0</strong></div>
+      </div>
+
+      <button id="boostButton" type="button">⚡ GEEK OUT +$10</button>
+      <p class="sub">Tap to charge your completely fictional geek meter.</p>
+      <div class="warning">
+        <b>REALITY CHECK:</b> This is only a silly browser game. The cash is fake and has no real-world value.
+        Real vaping can harm your health and is not something to try to look cool or for no reason.
+        This game does not simulate or encourage vaping.
+      </div>
+    </section>
+    <footer>GEEKEDAF · BUILT FOR GIGGLES, NOT REAL-LIFE HABITS</footer>
+  </main>
+
+  <script>
+    let cash = 0;
+    let boosts = 0;
+    let level = 0;
+
+    const balance = document.querySelector("#balance");
+    const cashEl = document.querySelector("#cash");
+    const boostsEl = document.querySelector("#boosts");
+    const fill = document.querySelector("#fill");
+    const percent = document.querySelector("#percent");
+    const rank = document.querySelector("#rank");
+    const progress = document.querySelector("#progress");
+    const gadget = document.querySelector("#gadget");
+    const button = document.querySelector("#boostButton");
+
+    const ranks = [
+      [0, "MILDLY GEEKED"],
+      [20, "GEEKING A LITTLE"],
+      [45, "CERTIFIED GEEK"],
+      [70, "MAXIMUM GEEKERY"],
+      [100, "THE GEEK OVERLORD"]
+    ];
+
+    function playRandomWhoosh() {
+      // A short synthesized arcade blip/whoosh. No recorded breathing or inhaling.
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        const now = ctx.currentTime;
+        const start = 180 + Math.random() * 220;
+        osc.type = Math.random() > .5 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(start, now);
+        osc.frequency.exponentialRampToValueAtTime(65 + Math.random() * 55, now + .22);
+        filter.type = "lowpass";
+        filter.frequency.value = 900 + Math.random() * 900;
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(.12, now + .025);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + .25);
+        osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + .27);
+        osc.onended = () => ctx.close();
+      } catch (_) { /* Audio is optional; the game still works without it. */ }
+    }
+
+    function update() {
+      balance.textContent = `$${cash}`;
+      cashEl.textContent = `$${cash}`;
+      boostsEl.textContent = boosts;
+      fill.style.width = `${level}%`;
+      percent.textContent = `${level}%`;
+      progress.setAttribute("aria-valuenow", level);
+      rank.textContent = [...ranks].reverse().find(([min]) => level >= min)[1];
+    }
+
+    button.addEventListener("click", () => {
+      cash += 10;
+      boosts += 1;
+      level = Math.min(100, level + 7);
+      update();
+      playRandomWhoosh();
+      gadget.classList.add("pulse");
+      button.classList.add("pop");
+      setTimeout(() => {
+        gadget.classList.remove("pulse");
+        button.classList.remove("pop");
+      }, 260);
+      if (level === 100) {
+        rank.textContent = "THE GEEK OVERLORD";
+      }
+    });
+
+    update();
+  </script>
+</body>
+</html>
